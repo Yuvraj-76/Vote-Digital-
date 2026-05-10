@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Online Voting System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="auth-card animate-fade-in">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h1 class="logo">ONLINE VOTING SYSTEM</h1>
+                <p style="color: var(--gray); margin-top: 0.5rem;">Secure Voter Login</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" name="email" id="email" class="form-control" placeholder="john@example.com"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" name="password" id="password" class="form-control" placeholder="••••••••"
+                        required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login to Vote</button>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem;">
+                Don't have an account? <a href="/register" style="color: var(--primary); font-weight: 600;">Register
+                    here</a>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem; border-top: 1px solid #eee; padding-top: 1.5rem;">
+                <a href="/admin/login"
+                    style="color: var(--gray); text-decoration: none; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Admin
+                    Portal</a>
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>

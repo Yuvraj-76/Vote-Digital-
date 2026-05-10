@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Dashboard | Online Voting System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .cand-card {
+            background: var(--glass-dark);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .cand-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .cand-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent, #6366f1);
+        }
+
+        .cand-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+            background: var(--accent, #6366f1);
+            flex-shrink: 0;
+        }
+
+        .cand-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .cand-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .cand-party {
+            display: inline-block;
+            margin-top: .3rem;
+            padding: .2rem .6rem;
+            border-radius: 2rem;
+            font-size: .68rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--gray);
+        }
+
+        .cand-desc {
+            font-size: .84rem;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .btn-cast {
+            margin-top: auto;
+            padding: .75rem;
+            border: none;
+            border-radius: .75rem;
+            font-weight: 700;
+            font-size: .88rem;
+            cursor: pointer;
+            transition: all .2s;
+            color: #fff;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            background: var(--accent, #6366f1);
+        }
+
+        .btn-cast:hover {
+            opacity: .85;
+            transform: scale(1.02);
+        }
+
+        .voted-banner {
+            background: linear-gradient(135deg, rgba(34, 197, 94, .15), rgba(16, 185, 129, .15));
+            border: 1px solid rgba(34, 197, 94, .3);
+            border-radius: 1.25rem;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .stat-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .mini-stat {
+            flex: 1;
+            min-width: 100px;
+            background: var(--glass-dark);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: .9rem;
+            padding: 1rem 1.25rem;
+        }
+
+        .mini-label {
+            font-size: .68rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .mini-val {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #fff;
+            margin-top: .25rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <nav class="nav">
+            <div class="logo">ONLINE VOTING<span style="color:var(--primary)">.</span>SYSTEM</div>
+            <div style="display:flex;align-items:center;gap:1.5rem;">
+                <span style="color:var(--gray);">Welcome, <strong style="color:#fff;">{{
+                        request.session.get('user_name', 'Voter') }}</strong></span>
+                <a href="/logout" class="btn"
+                    style="background:rgba(239,68,68,.1);color:var(--danger);padding:.5rem 1rem;font-size:.85rem;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        {% if flash %}
+        <div
+            class="alert {% if flash.type == 'success' %}alert-success{% else %}alert-danger{% endif %} animate-fade-in">
+            <i
+                class="fa-solid {% if flash.type == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i>
+            {{ flash.message }}
+        </div>
+        {% endif %}
+
+        <header style="margin-bottom:2rem;text-align:center;">
+            <div
+                style="display:inline-block;padding:.35rem 1rem;background:rgba(99,102,241,.12);border-radius:2rem;color:var(--primary);font-size:.78rem;font-weight:600;letter-spacing:.06em;margin-bottom:1rem;">
+                <i class="fa-solid fa-circle-dot" style="color:var(--success);margin-right:.4rem;"></i>
+                {% if settings.is_election_active %}
+                ELECTION LIVE
+                {% else %}
+                ELECTION CLOSED
+                {% endif %}
+            </div>
+            <h1 style="font-size:2.2rem;margin-bottom:.5rem;">{{ settings.election_name }}</h1>
+            <p style="color:var(--gray);max-width:500px;margin:0 auto;">Cast your vote securely. Each voter gets exactly
+                one vote — make it count.</p>
+        </header>
+
+        <div class="stat-row">
+            <div class="mini-stat">
+                <div class="mini-label">Candidates</div>
+                <div class="mini-val">{{ candidates | length }}</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-label">Election</div>
+                <div class="mini-val"
+                    style="font-size:1rem;color:{% if settings.is_election_active %}var(--success){% else %}var(--danger){% endif %};">
+                    {% if settings.is_election_active %}
+                    🟢 Active
+                    {% else %}
+                    🔴 Closed
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-label">Your Status</div>
+                <div class="mini-val"
+                    style="font-size:1rem;color:{% if user.has_voted %}var(--success){% else %}var(--gray){% endif %};">
+                    {% if user.has_voted %}
+                    ✅ Voted
+                    {% else %}
+                    ⏳ Pending
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if not settings.is_election_active %}
+        <div class="card" style="text-align:center;border-color:var(--danger);">
+            <i class="fa-solid fa-circle-exclamation"
+                style="font-size:3rem;color:var(--danger);margin-bottom:1rem;"></i>
+            <h2>Election Not Active</h2>
+            <p style="color:var(--gray);margin-top:.5rem;">The voting period has not started or has already ended.</p>
+        </div>
+
+        {% elif user.has_voted %}
+        <div class="voted-banner animate-fade-in">
+            <i class="fa-solid fa-circle-check" style="font-size:4rem;color:var(--success);margin-bottom:1rem;"></i>
+            <h2 style="font-size:2rem;margin-bottom:.5rem;">Vote Recorded!</h2>
+            <p style="color:var(--gray);max-width:440px;margin:0 auto;">Thank you for participating. Your vote has been
+                securely stored and cannot be changed.</p>
+            <div
+                style="display:inline-block;margin-top:1.5rem;padding:.5rem 1.5rem;border-radius:2rem;background:rgba(34,197,94,.15);color:var(--success);font-weight:700;font-size:.85rem;letter-spacing:.08em;">
+                <i class="fa-solid fa-shield-halved"></i> &nbsp;SECURELY CAST
+            </div>
+        </div>
+
+        {% else %}
+        <h3 style="margin-bottom:1.25rem;font-size:1rem;color:var(--gray);font-weight:500;">
+            <i class="fa-solid fa-list-check"></i> &nbsp;Select a candidate to cast your vote
+        </h3>
+        <div class="candidate-grid">
+            {% for c in candidates %}
+            <div class="cand-card" style="--accent: {{ c.color or '#6366f1' }};">
+                <div class="cand-header">
+                    <div class="cand-avatar" style="background: {{ c.color or '#6366f1' }};">
+                        {% if c.name %}
+                        {{ c.name[0] }}
+                        {% else %}
+                        ?
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div class="cand-name">{{ c.name }}</div>
+                        <span class="cand-party">{{ c.party }}</span>
+                    </div>
+                </div>
+                <div class="cand-desc">{{ c.description }}</div>
+                <form action="/vote" method="POST"
+                    onsubmit="return confirm('Cast your vote for {{ c.name | replace('\'', '\\\'') | replace('\"', '&quot;') }}? This cannot be undone.')">
+                    <input type="hidden" name="candidate_id" value="{{ c.id }}">
+                    <button type="submit" class="btn-cast" style="background: {{ c.color or '#6366f1' }};">
+                        <i class="fa-solid fa-check-to-slot"></i> Cast My Vote
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <footer style="margin-top:5rem;text-align:center;color:var(--gray);font-size:.8rem;padding-bottom:2rem;">
+            <i class="fa-solid fa-shield-halved"></i> &nbsp;© 2025 Online Voting System — Secure, Transparent,
+            Democratic
+        </footer>
+    </div>
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>
